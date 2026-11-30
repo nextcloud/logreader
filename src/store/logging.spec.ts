@@ -7,6 +7,7 @@ import type { IAppSettings, ILogEntry } from '../interfaces'
 
 import { createTestingPinia } from '@pinia/testing'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { computed, isProxy, toRaw } from 'vue'
 import { POLLING_INTERVAL } from '../constants'
 import { useSettingsStore } from '../store/settings'
 import { useLogStore } from './logging'
@@ -23,6 +24,7 @@ const mocks = vi.hoisted(() => {
 		},
 		getLog: vi.fn(),
 		pollLog: vi.fn(),
+		parseRawLogEntry: vi.fn((v) => v),
 		showError: vi.fn(),
 	}
 })
@@ -35,7 +37,7 @@ vi.mock('../utils/logfile.ts', () => {
 	return {
 		parseLogFile: mocks.parseLogFile,
 		parseLogString: mocks.parseLogString,
-		parseRawLogEntry: vi.fn((v) => v),
+		parseRawLogEntry: mocks.parseRawLogEntry,
 	}
 })
 
@@ -77,6 +79,7 @@ describe('store:logging', () => {
 	afterEach(() => {
 		vi.restoreAllMocks()
 		vi.clearAllMocks()
+		mocks.parseRawLogEntry.mockReset()
 		vi.clearAllTimers()
 	})
 
@@ -314,6 +317,19 @@ describe('store:logging', () => {
 		expect(store.allEntries).toEqual([{ message: 'hello' }, { reqId: '1234' }, { reqId: '5678' }])
 	})
 
+	it('loads more newer entries than fit into one function call', async () => {
+		vi.mocked(mocks.pollLog).mockImplementationOnce(() => ({
+			data: Array(500000).fill({ reqId: '2' }),
+		}))
+
+		const store = useLogStore()
+		store.allEntries = [{ reqId: '1' }] as ILogEntry[]
+
+		await store.loadMore(false)
+		expect(mocks.showError).not.toBeCalled()
+		expect(store.allEntries).toHaveLength(500001)
+	})
+
 	it('does not loads more from server when local file is used', async () => {
 		const store = useLogStore()
 		const settings = useSettingsStore()
@@ -390,6 +406,113 @@ describe('store:logging', () => {
 		vi.advanceTimersByTime(POLLING_INTERVAL)
 		expect(mocks.pollLog).toBeCalledTimes(1)
 		expect(mocks.pollLog).toBeCalledWith({ lastReqId: '123' })
+	})
+
+	it('can poll more new entries than fit into one function call', async () => {
+		vi.mocked(mocks.pollLog).mockImplementationOnce(() => ({
+			data: Array(500000).fill({ reqId: '2' }),
+		}))
+
+		const store = useLogStore()
+		store.allEntries = [{ reqId: '1' }] as ILogEntry[]
+		store.startPolling()
+		await vi.advanceTimersByTimeAsync(POLLING_INTERVAL)
+		store.stopPolling()
+
+		expect(mocks.logger.warn).not.toBeCalled()
+		expect(store.allEntries).toHaveLength(500001)
+	})
+
+	it('keeps the list when there are no new entries', async () => {
+		vi.mocked(mocks.pollLog).mockImplementationOnce(() => ({
+			data: [],
+		}))
+
+		const store = useLogStore()
+		store.allEntries = [{ reqId: '1' }] as ILogEntry[]
+		const knownEntries = store.allEntries
+		store.startPolling()
+		await vi.advanceTimersByTimeAsync(POLLING_INTERVAL)
+		store.stopPolling()
+
+		expect(mocks.pollLog).toBeCalledTimes(1)
+		expect(mocks.logger.warn).not.toBeCalled()
+		expect(store.allEntries).toBe(knownEntries)
+	})
+
+	it('handles new entries that are not a list', async () => {
+		vi.mocked(mocks.pollLog).mockImplementationOnce(() => ({
+			data: {},
+		}))
+
+		const store = useLogStore()
+		store.allEntries = [{ reqId: '1' }] as ILogEntry[]
+		store.startPolling()
+		await vi.advanceTimersByTimeAsync(POLLING_INTERVAL)
+		store.stopPolling()
+
+		expect(mocks.showError).toBeCalledWith('Could not fetch new entries')
+		expect(store.allEntries).toEqual([{ reqId: '1' }])
+	})
+
+	it('adds the parsed new entries in front of the known ones', async () => {
+		vi.mocked(mocks.pollLog).mockImplementationOnce(() => ({
+			data: [{ reqId: '3' }, { reqId: '2' }],
+		}))
+		mocks.parseRawLogEntry.mockImplementation((entry) => ({ reqId: `parsed ${entry.reqId}` }))
+
+		const store = useLogStore()
+		store.allEntries = [{ reqId: '1' }] as ILogEntry[]
+		const reqIds = computed(() => store.allEntries.map(({ reqId }) => reqId))
+		expect(reqIds.value).toEqual(['1'])
+		store.startPolling()
+		await vi.advanceTimersByTimeAsync(POLLING_INTERVAL)
+		store.stopPolling()
+		expect(reqIds.value).toEqual(['parsed 3', 'parsed 2', '1'])
+
+		// The new list is reactive as well
+		store.allEntries.push({ reqId: '0' } as ILogEntry)
+		expect(reqIds.value).toEqual(['parsed 3', 'parsed 2', '1', '0'])
+	})
+
+	it('keeps the known entries plain objects when new ones are added', async () => {
+		vi.mocked(mocks.pollLog).mockImplementationOnce(() => ({
+			data: [{ reqId: '2' }],
+		}))
+
+		const store = useLogStore()
+		store.allEntries = [{ reqId: '1' }] as ILogEntry[]
+		store.startPolling()
+		await vi.advanceTimersByTimeAsync(POLLING_INTERVAL)
+		store.stopPolling()
+
+		expect(toRaw(store.allEntries).map(isProxy)).toEqual([false, false])
+	})
+
+	it('keeps older entries that are loaded while polling', async () => {
+		vi.mocked(mocks.pollLog).mockImplementationOnce(async () => {
+			await new Promise((resolve) => window.setTimeout(resolve, 100))
+
+			return {
+				data: [{ reqId: '3' }],
+			}
+		})
+		vi.mocked(mocks.getLog).mockImplementationOnce(() => ({
+			data: {
+				data: [{ reqId: '1' }],
+				remain: false,
+			},
+		}))
+
+		const store = useLogStore()
+		store.allEntries = [{ reqId: '2' }] as ILogEntry[]
+		store.startPolling()
+		await vi.advanceTimersByTimeAsync(POLLING_INTERVAL)
+		await store.loadMore()
+		await vi.advanceTimersByTimeAsync(100)
+		store.stopPolling()
+
+		expect(store.allEntries).toEqual([{ reqId: '3' }, { reqId: '2' }, { reqId: '1' }])
 	})
 
 	it('only starts one polling timer', async () => {

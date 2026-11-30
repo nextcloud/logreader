@@ -4,12 +4,12 @@
  */
 
 import type { AxiosError } from '@nextcloud/axios'
-import type { ILogEntry } from '../interfaces'
+import type { ILogEntry, IRawLogEntry } from '../interfaces'
 
 import { showError } from '@nextcloud/dialogs/toast'
 import { translate as t } from '@nextcloud/l10n'
 import { defineStore } from 'pinia'
-import { computed, ref } from 'vue'
+import { computed, ref, toRaw } from 'vue'
 import { getLog, pollLog } from '../api'
 import { POLLING_INTERVAL } from '../constants'
 import { parseLogFile, parseLogString, parseRawLogEntry } from '../utils/logfile'
@@ -59,6 +59,23 @@ export const useLogStore = defineStore('logreader-logs', () => {
 	const _loading = ref(false)
 
 	/**
+	 * Add new entries in front of the known ones
+	 *
+	 * @param newEntries The new entries, newest first
+	 */
+	function prependEntries(newEntries: readonly IRawLogEntry[]) {
+		const parsedEntries = newEntries.map(parseRawLogEntry)
+
+		// Do not trigger any updates if there is nothing new
+		if (!parsedEntries.length) {
+			return
+		}
+
+		// concat() gets the entries as one list, tens of thousands of arguments would overflow the stack
+		allEntries.value = parsedEntries.concat(toRaw(allEntries.value))
+	}
+
+	/**
 	 * Load more entries from server
 	 *
 	 * @param older Load older entries (default: true)
@@ -81,7 +98,7 @@ export const useLogStore = defineStore('logreader-logs', () => {
 				hasRemainingEntries.value = data.remain
 			} else {
 				const { data } = await pollLog({ lastReqId: allEntries.value[0]!.reqId })
-				allEntries.value.splice(0, 0, ...data.map(parseRawLogEntry))
+				prependEntries(data)
 			}
 		} catch (e) {
 			logger.debug(e as Error)
@@ -150,7 +167,7 @@ export const useLogStore = defineStore('logreader-logs', () => {
 				// Only poll if not using a local file and store already has some known entries
 				if (_settings.isEnabled && query.value === '' && allEntries.value.length) {
 					const { data } = await pollLog({ lastReqId: allEntries.value[0]!.reqId })
-					allEntries.value.splice(0, 0, ...data.map(parseRawLogEntry))
+					prependEntries(data)
 				}
 			} catch (e) {
 				logger.warn('Unexpected error while polling for new log entries', { error: e })
