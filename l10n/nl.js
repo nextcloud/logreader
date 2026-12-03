@@ -11,6 +11,7 @@ OC.L10N.register(
     "Ctrl" : "Ctrl",
     "Download logs" : "Logboek downloaden",
     "Show local log file" : "Toon lokaal log bestand",
+    "Raw data" : "Ruwe gegevens",
     "Relative" : "Relatief",
     "Application" : "Applicatie",
     "Message" : "Bericht",
