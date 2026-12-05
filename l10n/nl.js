@@ -64,7 +64,7 @@ OC.L10N.register(
     "No older log entries available" : "Geen oudere logboekregels beschikbaar",
     "Collapse row" : "Rij samenvouwen",
     "Expand row" : "Rij uitvouwen",
-    "Show details" : "Tonen details",
+    "Show details" : "Details weergeven",
     "Debug" : "Debug",
     "Info" : "Info",
     "Warning" : "Waarschuwing",
