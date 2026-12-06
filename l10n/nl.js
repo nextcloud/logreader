@@ -1,13 +1,13 @@
 OC.L10N.register(
     "logreader",
     {
-    "Logging" : "Logs",
+    "Logging" : "Logboekregistratie",
     "Errors in the log" : "Fouten in het logboek",
     "Failed to get an iterator for log entries: %s" : "Kan geen iterator voor logboekregels krijgen: %s",
     "No errors in the logs since %s" : "Geen fouten in de logboeken sinds %s",
     "_%n error in the logs since %s_::_%n errors in the logs since %s_" : ["%n fout in de logboeken sinds %s","%n fouten in de logboeken sinds %s"],
     "_%n warning in the logs since %s_::_%n warnings in the logs since %s_" : ["%n waarschuwing in de logboeken sinds %s","%n waarschuwingen in de logboeken sinds %s"],
-    "Log Reader" : "Logboek lezer",
+    "Log Reader" : "Loglezer",
     "A log reader for Nextcloud" : "Een loglezer voor Nextcloud",
     "Log reader for Nextcloud" : "Loglezer voor Nextcloud",
     "If you feel this is an error, please verify {setting} in your {config} and check the Nextcloud Administration Manual." : "Denk je dat dit een fout is, controleer dan {setting} in je {config} en raadpleeg de beheerdershandleiding van Nextcloud.",
