@@ -49,7 +49,7 @@
     "UTC time" : "UTC-tijd",
     "Relative" : "Relatief",
     "Could not change live view setting." : "Kan instelling voor live weergave niet wijzigen.",
-    "Polling is disabled because server is not configured to log to file" : "Automatisch vernieuwen is uitgeschakeld, omdat de server niet is ingesteld om naar een bestand te loggen",
+    "Polling is disabled because server is not configured to log to file" : "Automatisch vernieuwen is uitgeschakeld, omdat de server niet is geconfigureerd om naar een bestand te loggen",
     "Polling (live view)" : "Automatisch vernieuwen (live weergave)",
     "Could not set logging levels to show" : "Kan de weer te geven logboekniveaus niet instellen",
     "Filter logging levels" : "Logboekniveaus filteren",
