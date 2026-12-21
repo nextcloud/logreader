@@ -1,7 +1,7 @@
 OC.L10N.register(
     "logreader",
     {
-    "Logging" : "ورود به سیستم",
+    "Logging" : "ثبت وقایع",
     "Errors in the log" : "خطاهای موجود در لاگ",
     "Failed to get an iterator for log entries: %s" : "دریافت iterator برای ورودی‌های لاگ ناموفق بود: %s",
     "No errors in the logs since %s" : "از تاریخ %s هیچ خطایی در لاگ‌ها وجود ندارد",
@@ -51,8 +51,8 @@ OC.L10N.register(
     "UTC time" : "زمان UTC",
     "Relative" : "نسبی",
     "Could not change live view setting." : "امکان تغییر تنظیم نمایش زنده وجود ندارد.",
-    "Polling is disabled because server is not configured to log to file" : "نظرسنجی غیرفعال است زیرا سرور برای ثبت در فایل پیکربندی نشده است",
-    "Polling (live view)" : "نظرسنجی (نمایش زنده)",
+    "Polling is disabled because server is not configured to log to file" : "بررسی دوره‌ای غیرفعال است زیرا سرور برای ثبت در فایل پیکربندی نشده است",
+    "Polling (live view)" : "بررسی دوره‌ای (نمایش زنده)",
     "Could not set logging levels to show" : "امکان تنظیم سطوح ثبت برای نمایش وجود ندارد",
     "Filter logging levels" : "فیلتر سطوح ثبت",
     "Could not set logging level" : "امکان تنظیم سطح ثبت وجود ندارد",
@@ -76,6 +76,6 @@ OC.L10N.register(
     "Could not fetch new log entries (server unavailable)" : "امکان دریافت ورودی‌های جدید ثبت وجود ندارد (سرور در دسترس نیست)",
     "Could not fetch new entries" : "امکان دریافت ورودی‌های جدید وجود ندارد",
     "Could not copy to clipboard, please copy manually:" : "امکان کپی در کلیپ‌بورد وجود ندارد، لطفاً به صورت دستی کپی کنید:",
-    "\tfrom {address} by {user} at {time}\n" : "از {address} توسط {user} در {time}"
+    "\tfrom {address} by {user} at {time}\n" : "\tاز {address} توسط {user} در {time}\n"
 },
 "nplurals=2; plural=(n > 1);");
