@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2025 Nextcloud Gmbh and Nextcloud contributors
  * SPDX-License-Identifier: LGPL-3.0-or-later
  */
