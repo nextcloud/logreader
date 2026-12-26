@@ -2,6 +2,7 @@ OC.L10N.register(
     "logreader",
     {
     "Level" : "Tahap",
+    "Time" : "Masa",
     "Show details" : "Tunjukkan butiran",
     "Info" : "Info",
     "Warning" : "Amaran",
