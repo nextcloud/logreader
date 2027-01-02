@@ -69,11 +69,11 @@
     "Error" : "錯誤",
     "Fatal" : "致命",
     "Could not load log entries" : "無法載入紀錄檔條目",
-    "Clipboard" : "剪貼板",
+    "Clipboard" : "剪貼簿",
     "Could not parse clipboard content" : "無法解析剪貼簿內容",
     "Could not fetch new log entries (server unavailable)" : "無法獲取新的記錄條目（伺服器不可用）",
     "Could not fetch new entries" : "無法擷取新條目",
-    "Could not copy to clipboard, please copy manually:" : "無法複製到剪貼板，請手動複製：",
+    "Could not copy to clipboard, please copy manually:" : "無法複製到剪貼簿，請手動複製：",
     "\tfrom {address} by {user} at {time}\n" : "\t{user} 在 {time} 來自 {address}\n"
 },"pluralForm" :"nplurals=1; plural=0;"
 }
